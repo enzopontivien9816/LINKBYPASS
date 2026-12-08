@@ -3,131 +3,79 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LINKBYPASS - Link Resolver</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LINKBYPASS</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
+*{box-sizing:border-box}
 body{
-font-family:Arial,sans-serif;
-background:#090711;color:white;
-min-height:100vh;
+margin:0;background:#090711;color:white;
+font-family:Arial,sans-serif;min-height:100vh;
 }
 header{
-padding:25px 8%;
-display:flex;justify-content:space-between;
-align-items:center;border-bottom:1px solid #252037;
+padding:25px;text-align:center;
+border-bottom:1px solid #292039;
 }
-.logo{font-size:25px;font-weight:900;color:#a78bfa}
-.logo span{color:white}
-nav a{color:#aaa;text-decoration:none;margin-left:22px}
-.hero{
-max-width:850px;margin:100px auto;
+.logo{font-size:27px;font-weight:bold;color:#a78bfa}
+main{
+max-width:750px;margin:100px auto;
 padding:20px;text-align:center;
 }
-.tag{
-color:#b69aff;background:#211638;
-padding:9px 16px;border-radius:30px;
-font-size:12px;
-}
-h1{font-size:55px;margin:30px 0 15px}
+h1{font-size:48px}
 h1 span{color:#a78bfa}
-p{color:#aaa;line-height:1.7}
-.form{
-margin:40px auto 15px;
-display:flex;gap:10px;
-background:#171322;padding:10px;
-border:1px solid #41305f;border-radius:14px;
+p{color:#aaa;line-height:1.6}
+form{
+display:flex;gap:10px;padding:10px;
+background:#191426;border:1px solid #49356d;
+border-radius:12px;margin-top:35px;
 }
 input{
 flex:1;min-width:0;background:transparent;
-border:0;outline:0;color:white;
-padding:15px;font-size:15px;
+border:0;outline:0;color:white;padding:15px;
+font-size:15px;
 }
 button{
-background:#8b5cf6;color:white;
-border:0;padding:15px 25px;
-border-radius:9px;font-weight:bold;
-cursor:pointer;
+background:#8b5cf6;color:white;border:0;
+border-radius:8px;padding:15px;
+font-weight:bold;cursor:pointer;
 }
-button:hover{background:#a78bfa}
+button:disabled{opacity:.5}
 #result{
-margin-top:25px;padding:20px;
-background:#171322;border:1px solid #41305f;
-border-radius:12px;display:none;
-overflow-wrap:anywhere;
+display:none;margin-top:25px;padding:20px;
+background:#191426;border:1px solid #49356d;
+border-radius:12px;overflow-wrap:anywhere;
 }
-#status{color:#c4b5fd;margin-bottom:12px}
-#finalLink{color:#fff;margin:12px 0}
-.features{
-max-width:900px;margin:50px auto;
-display:grid;grid-template-columns:repeat(3,1fr);
-gap:15px;padding:20px;
-}
-.card{
-background:#15111f;border:1px solid #292139;
-padding:25px;border-radius:14px;
-}
-.card h3{margin:12px 0}
-.card p{font-size:14px}
-footer{text-align:center;padding:35px;color:#777}
-@media(max-width:600px){
-h1{font-size:38px}
-.form{flex-direction:column}
-.features{grid-template-columns:1fr}
-nav{display:none}
+#status{color:#c4b5fd;margin-bottom:15px}
+#finalLink{margin:15px 0}
+footer{color:#666;text-align:center;padding:30px}
+@media(max-width:550px){
+h1{font-size:36px}
+form{flex-direction:column}
 }
 </style>
 </head>
 <body>
-
 <header>
-<div class="logo">LINK<span>BYPASS</span></div>
-<nav>
-<a href="#">Accueil</a>
-<a href="#features">Fonctionnalités</a>
-</nav>
+<div class="logo">LINKBYPASS</div>
 </header>
 
-<section class="hero">
-<span class="tag">⚡ LINK RESOLVER</span>
+<main>
 <h1>Skip links.<br><span>Save time.</span></h1>
-<p>
-Colle ton lien pour analyser ses redirections
-et retrouver sa destination finale lorsqu'elle est accessible.
-</p>
+<p>Analyse les redirections et retrouve les destinations accessibles.</p>
 
-<form class="form" id="linkForm">
+<form id="linkForm">
 <input id="url" type="url"
-placeholder="Colle ton lien ici..."
-required>
-<button type="submit" id="submitBtn">ANALYSER →</button>
+placeholder="Colle ton lien ici..." required>
+<button id="submitBtn">ANALYSER →</button>
 </form>
 
 <div id="result">
-<div id="status">Analyse...</div>
+<div id="status"></div>
 <div id="finalLink"></div>
-<button id="copyBtn" type="button">COPIER LE LIEN</button>
+<button id="copyBtn">COPIER LE LIEN</button>
 </div>
-</section>
+</main>
 
-<section class="features" id="features">
-<div class="card">
-<h3>⚡ Rapide</h3>
-<p>Analyse les redirections compatibles.</p>
-</div>
-<div class="card">
-<h3>🔗 Simple</h3>
-<p>Une interface facile à utiliser.</p>
-</div>
-<div class="card">
-<h3>🛡️ Sécurité</h3>
-<p>Vérification des liens et destinations.</p>
-</div>
-</section>
-
-<footer>
-LINKBYPASS © 2026 — Link Resolver
-</footer>
+<footer>LINKBYPASS © 2026</footer>
 
 <script>
 const form=document.getElementById("linkForm");
@@ -139,33 +87,40 @@ let resolvedUrl="";
 
 form.addEventListener("submit",async(e)=>{
 e.preventDefault();
+
 const url=document.getElementById("url").value.trim();
-
-try{
-const parsed=new URL(url);
-if(!["http:","https:"].includes(parsed.protocol))
-throw new Error("Protocole non autorisé.");
-
 result.style.display="block";
-statusText.textContent="⏳ Analyse du lien...";
+statusText.textContent="⏳ Analyse en cours...";
 finalLink.textContent="";
+resolvedUrl="";
 submitBtn.disabled=true;
 
+try{
 const response=await fetch("/api/resolve",{
 method:"POST",
 headers:{"Content-Type":"application/json"},
 body:JSON.stringify({url})
 });
 
-const data=await response.json();
-if(!response.ok)throw new Error(data.error||"Analyse impossible.");
+const raw=await response.text();
+let data;
+
+try{
+data=JSON.parse(raw);
+}catch{
+throw new Error("Réponse serveur invalide.");
+}
+
+if(!response.ok){
+throw new Error(data.error||"Erreur serveur.");
+}
 
 resolvedUrl=data.url;
 statusText.textContent="✅ Destination trouvée";
 finalLink.textContent=resolvedUrl;
 
-}catch(err){
-statusText.textContent="⚠️ "+err.message;
+}catch(error){
+statusText.textContent="⚠️ "+error.message;
 }finally{
 submitBtn.disabled=false;
 }
@@ -173,8 +128,12 @@ submitBtn.disabled=false;
 
 document.getElementById("copyBtn").addEventListener("click",async()=>{
 if(!resolvedUrl)return;
+try{
 await navigator.clipboard.writeText(resolvedUrl);
-document.getElementById("copyBtn").textContent="COPIÉ !";
+document.getElementById("copyBtn").textContent="COPIÉ ✓";
+}catch{
+statusText.textContent="Copie impossible sur cet appareil.";
+}
 });
 </script>
 </body>
