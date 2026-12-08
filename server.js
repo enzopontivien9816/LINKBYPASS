@@ -7,13 +7,17 @@ const app = express();
 app.use(express.json({ limit: "10kb" }));
 app.use(express.static(__dirname));
 
+app.get("/api/health", (req, res) => {
+  res.json({ success: true, status: "online" });
+});
+
 app.post("/api/resolve", async (req, res) => {
   try {
-    const { url } = req.body;
+    const { url } = req.body || {};
 
     if (!url || typeof url !== "string") {
       return res.status(400).json({
-        error: "Lien manquant."
+        error: "Colle un lien valide."
       });
     }
 
@@ -21,29 +25,25 @@ app.post("/api/resolve", async (req, res) => {
 
     if (!["http:", "https:"].includes(parsed.protocol)) {
       return res.status(400).json({
-        error: "Lien non autorisé."
+        error: "Protocole non autorisé."
       });
     }
 
-    // Résolution des redirections classiques uniquement.
-    // Les protections et vérifications des plateformes
-    // ne sont pas contournées.
     const response = await fetch(parsed.href, {
-      method: "HEAD",
+      method: "GET",
       redirect: "follow",
       signal: AbortSignal.timeout(10000)
     });
 
-    const destination = response.url;
-
     res.json({
       success: true,
-      url: destination
+      url: response.url
     });
 
   } catch (error) {
     res.status(400).json({
-      error: "Impossible de résoudre ce lien."
+      error: "Impossible de résoudre ce lien.",
+      details: error.message
     });
   }
 });
@@ -51,5 +51,5 @@ app.post("/api/resolve", async (req, res) => {
 const PORT = process.env.PORT || 3000;
 
 app.listen(PORT, "0.0.0.0", () => {
-  console.log("LINKBYPASS lancé sur le port " + PORT);
+  console.log("LINKBYPASS ONLINE - PORT " + PORT);
 });
